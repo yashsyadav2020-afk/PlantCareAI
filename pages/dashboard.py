@@ -1,5 +1,8 @@
 import streamlit as st
 from datetime import datetime, date, timedelta
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
 
 from plant_manager import (
     get_user_plants,
@@ -40,8 +43,8 @@ total_plants = len(plants)
 watering_today = 0
 fertilizing_today = 0
 
-now = datetime.now()
-today = date.today()
+now = datetime.now(IST)
+today = now.date()
 
 
 for plant in plants:
@@ -185,8 +188,8 @@ def show_reminders():
         st.session_state.user_id
     )
 
-    now = datetime.now()
-    today = date.today()
+    now = datetime.now(IST)
+    today = now.date()
 
 
     # -------------------------
