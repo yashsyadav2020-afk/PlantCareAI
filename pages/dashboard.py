@@ -56,7 +56,8 @@ for plant in plants:
 
     reminder_datetime = datetime.combine(
         today,
-        reminder_time
+        reminder_time,
+        tzinfo=IST
     )
 
 
@@ -66,8 +67,6 @@ for plant in plants:
 
     if plant["last_watered"] is None:
 
-        # New plant has never been watered.
-        # Once reminder time is reached, it is due.
         if now >= reminder_datetime:
             watering_today += 1
 
@@ -106,8 +105,6 @@ for plant in plants:
 
     if plant["last_fertilized"] is None:
 
-        # New plant has never been fertilized.
-        # Once reminder time is reached, it is due.
         if now >= reminder_datetime:
             fertilizing_today += 1
 
@@ -218,7 +215,8 @@ def show_reminders():
 
         reminder_datetime = datetime.combine(
             today,
-            reminder_time
+            reminder_time,
+            tzinfo=IST
         )
 
 
@@ -228,7 +226,6 @@ def show_reminders():
 
         if plant["last_watered"] is None:
 
-            # Brand-new plant
             if now >= reminder_datetime:
 
                 reminders_found = True
@@ -280,7 +277,6 @@ def show_reminders():
 
         if plant["last_fertilized"] is None:
 
-            # Brand-new plant
             if now >= reminder_datetime:
 
                 reminders_found = True
