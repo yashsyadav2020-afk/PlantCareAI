@@ -1,8 +1,11 @@
 import sqlite3
 import hashlib
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 DATABASE = "plantcare.db"
+
+IST = ZoneInfo("Asia/Kolkata")
 
 
 # ---------------- DATABASE CONNECTION ----------------
@@ -59,6 +62,7 @@ def create_tables():
             FOREIGN KEY (plant_id) REFERENCES plants(id)
         )
     """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS diagnostic_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,12 +74,14 @@ def create_tables():
             FOREIGN KEY (plant_id) REFERENCES plants(id)
         )
     """)
+
     try:
         cursor.execute(
             "ALTER TABLE users ADD COLUMN reminders_enabled INTEGER DEFAULT 1"
         )
     except sqlite3.OperationalError:
         pass
+
     try:
         cursor.execute(
             "ALTER TABLE plants ADD COLUMN reminder_time TEXT DEFAULT '8:00'"
@@ -159,7 +165,7 @@ def add_plant(
             last_fertilized,
             reminder_time
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ? ,?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_id,
@@ -234,11 +240,15 @@ def delete_plant(plant_id, user_id):
 
 # ---------------- CARE FUNCTIONS ----------------
 
+def get_today_ist():
+    return str(datetime.now(IST).date())
+
+
 def water_plant(plant_id, user_id):
     conn = get_connection()
     cursor = conn.cursor()
 
-    today = str(date.today())
+    today = get_today_ist()
 
     cursor.execute(
         """
@@ -266,7 +276,7 @@ def fertilize_plant(plant_id, user_id):
     conn = get_connection()
     cursor = conn.cursor()
 
-    today = str(date.today())
+    today = get_today_ist()
 
     cursor.execute(
         """
@@ -311,6 +321,9 @@ def get_care_history(plant_id):
 
     return history
 
+
+# ---------------- DIAGNOSTIC HISTORY ----------------
+
 def save_diagnostic(user_id, plant_id, report):
     conn = get_connection()
     cursor = conn.cursor()
@@ -321,7 +334,12 @@ def save_diagnostic(user_id, plant_id, report):
         (user_id, plant_id, date, report)
         VALUES (?, ?, ?, ?)
         """,
-        (user_id, plant_id, str(date.today()), report)
+        (
+            user_id,
+            plant_id,
+            get_today_ist(),
+            report
+        )
     )
 
     conn.commit()
@@ -368,6 +386,7 @@ def get_diagnostic_history(user_id, plant_id=None):
 
     history = cursor.fetchall()
     conn.close()
+
     return history
 
 
@@ -401,6 +420,9 @@ def clear_all_diagnostics(user_id):
 
     conn.commit()
     conn.close()
+
+
+# ---------------- SETTINGS ----------------
 
 def get_user_settings(user_id):
     conn = get_connection()
@@ -436,6 +458,7 @@ def update_user_settings(user_id, name, reminders_enabled):
 
     conn.commit()
     conn.close()
+
 
 def update_plant_reminder_time(plant_id, user_id, reminder_time):
     conn = get_connection()
