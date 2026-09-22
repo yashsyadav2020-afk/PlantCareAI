@@ -20,6 +20,10 @@ def show_register():
         if not name or not email or not password:
             st.warning("Please fill in all fields.")
             return
+            
+        if not all(part.isalpha() for part in name.strip().split()):
+            st.warning("Name should contain only letters and spaces.")
+            return
 
         if len(password) < 6:
             st.warning("Password must contain at least 6 characters.")
