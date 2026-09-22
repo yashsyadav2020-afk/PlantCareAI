@@ -1,4 +1,5 @@
 import streamlit as st
+import re
 from database import register_user, login_user
 
 
@@ -27,7 +28,7 @@ def show_register():
             st.warning("Name should contain only letters and spaces.")
             invalid = True
 
-        if ("@" not in email or not email.lower().endswith("@gmail.com") or email.count("@") != 1 or email.split("@")[0] == ""):
+        if not re.fullmatch(r"[A-Za-z0-9._%+-]+@gmail\.com", email.strip()):
             st.warning("Please enter a valid Gmail address.")
             invalid = True
 
