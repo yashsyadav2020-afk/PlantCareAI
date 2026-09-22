@@ -20,13 +20,18 @@ def show_register():
         if not name or not email or not password:
             st.warning("Please fill in all fields.")
             return
-            
+
+        invalid = False
+
         if not all(part.isalpha() for part in name.strip().split()):
             st.warning("Name should contain only letters and spaces.")
-            return
+            invalid = True
 
         if not email.lower().endswith("@gmail.com"):
             st.warning("Please enter a valid Gmail address.")
+            invalid = True
+
+        if invalid:
             return
 
         if len(password) < 6:
