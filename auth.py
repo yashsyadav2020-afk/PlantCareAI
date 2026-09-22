@@ -25,6 +25,10 @@ def show_register():
             st.warning("Name should contain only letters and spaces.")
             return
 
+        if not email.lower().endswith("@gmail.com"):
+            st.warning("Please enter a valid Gmail address.")
+            return
+
         if len(password) < 6:
             st.warning("Password must contain at least 6 characters.")
             return
