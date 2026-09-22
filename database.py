@@ -1,5 +1,6 @@
 import sqlite3
 import hashlib
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -96,6 +97,8 @@ def create_tables():
 # ---------------- USER FUNCTIONS ----------------
 
 def register_user(name, email, password):
+    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@gmail\.com",email.strip()):
+        return False
     conn = get_connection()
     cursor = conn.cursor()
 
