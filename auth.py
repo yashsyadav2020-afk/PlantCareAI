@@ -27,7 +27,7 @@ def show_register():
             st.warning("Name should contain only letters and spaces.")
             invalid = True
 
-        if not email.lower().endswith("@gmail.com"):
+        if ("@" not in email or not email.lower().endswith("@gmail.com") or email.count("@") != 1 or email.split("@")[0] == ""):
             st.warning("Please enter a valid Gmail address.")
             invalid = True
 
