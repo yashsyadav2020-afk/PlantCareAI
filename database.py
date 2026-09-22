@@ -97,8 +97,23 @@ def create_tables():
 # ---------------- USER FUNCTIONS ----------------
 
 def register_user(name, email, password):
-    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@gmail\.com",email.strip()):
-        return False
+
+    name = name.strip()
+    email = email.strip().lower()
+
+    # Extra safety check before database insertion
+    if not re.fullmatch(
+        r"[A-Za-z]+(?: [A-Za-z]+)*",
+        name
+    ):
+        return "invalid_name"
+
+    if not re.fullmatch(
+        r"[A-Za-z0-9._%+-]+@gmail\.com",
+        email
+    ):
+        return "invalid_email"
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -108,20 +123,27 @@ def register_user(name, email, password):
             INSERT INTO users (name, email, password)
             VALUES (?, ?, ?)
             """,
-            (name, email, hash_password(password))
+            (
+                name,
+                email,
+                hash_password(password)
+            )
         )
 
         conn.commit()
-        return True
+        return "success"
 
     except sqlite3.IntegrityError:
-        return False
+        return "exists"
 
     finally:
         conn.close()
 
 
 def login_user(email, password):
+
+    email = email.strip().lower()
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -131,10 +153,14 @@ def login_user(email, password):
         FROM users
         WHERE email = ? AND password = ?
         """,
-        (email, hash_password(password))
+        (
+            email,
+            hash_password(password)
+        )
     )
 
     user = cursor.fetchone()
+
     conn.close()
 
     return user
@@ -212,6 +238,7 @@ def get_plants(user_id):
     )
 
     plants = cursor.fetchall()
+
     conn.close()
 
     return plants
@@ -259,7 +286,11 @@ def water_plant(plant_id, user_id):
         SET last_watered = ?
         WHERE id = ? AND user_id = ?
         """,
-        (today, plant_id, user_id)
+        (
+            today,
+            plant_id,
+            user_id
+        )
     )
 
     cursor.execute(
@@ -268,7 +299,11 @@ def water_plant(plant_id, user_id):
         (plant_id, action, date)
         VALUES (?, ?, ?)
         """,
-        (plant_id, "Watered", today)
+        (
+            plant_id,
+            "Watered",
+            today
+        )
     )
 
     conn.commit()
@@ -287,7 +322,11 @@ def fertilize_plant(plant_id, user_id):
         SET last_fertilized = ?
         WHERE id = ? AND user_id = ?
         """,
-        (today, plant_id, user_id)
+        (
+            today,
+            plant_id,
+            user_id
+        )
     )
 
     cursor.execute(
@@ -296,7 +335,11 @@ def fertilize_plant(plant_id, user_id):
         (plant_id, action, date)
         VALUES (?, ?, ?)
         """,
-        (plant_id, "Fertilized", today)
+        (
+            plant_id,
+            "Fertilized",
+            today
+        )
     )
 
     conn.commit()
@@ -320,6 +363,7 @@ def get_care_history(plant_id):
     )
 
     history = cursor.fetchall()
+
     conn.close()
 
     return history
@@ -384,10 +428,14 @@ def get_diagnostic_history(user_id, plant_id=None):
             AND diagnostic_history.plant_id = ?
             ORDER BY diagnostic_history.id DESC
             """,
-            (user_id, plant_id)
+            (
+                user_id,
+                plant_id
+            )
         )
 
     history = cursor.fetchall()
+
     conn.close()
 
     return history
@@ -402,7 +450,10 @@ def delete_diagnostic(diagnostic_id, user_id):
         DELETE FROM diagnostic_history
         WHERE id = ? AND user_id = ?
         """,
-        (diagnostic_id, user_id)
+        (
+            diagnostic_id,
+            user_id
+        )
     )
 
     conn.commit()
@@ -441,12 +492,17 @@ def get_user_settings(user_id):
     )
 
     user = cursor.fetchone()
+
     conn.close()
 
     return user
 
 
-def update_user_settings(user_id, name, reminders_enabled):
+def update_user_settings(
+    user_id,
+    name,
+    reminders_enabled
+):
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -456,14 +512,22 @@ def update_user_settings(user_id, name, reminders_enabled):
         SET name = ?, reminders_enabled = ?
         WHERE id = ?
         """,
-        (name, int(reminders_enabled), user_id)
+        (
+            name,
+            int(reminders_enabled),
+            user_id
+        )
     )
 
     conn.commit()
     conn.close()
 
 
-def update_plant_reminder_time(plant_id, user_id, reminder_time):
+def update_plant_reminder_time(
+    plant_id,
+    user_id,
+    reminder_time
+):
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -473,7 +537,10 @@ def update_plant_reminder_time(plant_id, user_id, reminder_time):
         SET reminder_time = ?
         WHERE id = ? AND user_id = ?
         """,
-        (reminder_time, plant_id, user_id)
+        (
+            reminder_time,
+            plant_id
+        )
     )
 
     conn.commit()
